@@ -33,11 +33,6 @@ app.use(limiter);
 app.use(compression());
 
 // Middleware
-app.use((req, res, next) => {
-    console.log(`[Request] ${req.method} ${req.url}`);
-    next();
-});
-
 app.use(cors({
     origin: `${process.env.CLIENT_URL}`, // Frontend
     credentials: true
@@ -56,11 +51,17 @@ app.get('/', (req, res) => {
 
 
 // Routes
-// Note: app.all preserves full path. Better Auth likely expects /api/auth prefix since it's in baseURL.
-console.log("Mounting auth handler at /api/auth/*path");
-app.all("/api/auth/*path", authHandler);
+// Strict Rate Limiter for Auth
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 20, // Limit each IP to 20 requests per windowMs for auth routes
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: "Too many login attempts, please try again later."
+});
+
+app.all("/api/auth/*path", authLimiter, authHandler);
 
 app.listen(PORT, () => {
     console.log(`Server running on Port ${PORT}`);
-    console.log(`Auth Base URL: ${process.env.BASE_URL || "/api/auth"}`);
 });

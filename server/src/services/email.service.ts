@@ -3,7 +3,9 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.zoho.com',
+    port: 465,
+    secure: true,
     auth: {
         user: process.env.APP_EMAIL,
         pass: process.env.APP_PASSWORD,

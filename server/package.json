@@ -5,13 +5,13 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node --loader ts-node/esm --experimental-specifier-resolution=node src/server.ts",
-    "dev": "nodemon --exec 'node --loader ts-node/esm --experimental-specifier-resolution=node' src/server.ts"
+    "start": "node src/server.ts",
+    "dev": "nodemon src/server.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
+  "type": "commonjs",
   "dependencies": {
     "better-auth": "^1.4.9",
     "compression": "^1.8.1",
@@ -23,7 +23,8 @@
     "midtrans-client": "^1.4.3",
     "mongoose": "^9.0.2",
     "node-cron": "^4.2.1",
-    "nodemailer": "^7.0.12"
+    "nodemailer": "^7.0.12",
+    "zod": "^4.3.4"
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",

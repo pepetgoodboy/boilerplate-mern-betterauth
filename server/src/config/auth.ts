@@ -4,9 +4,10 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 import { toNodeHandler } from "better-auth/node";
 import { sendEmail } from "../services/email.service";
+import { phoneNumberSchema } from "../validations/user.schema";
 
 const client = new MongoClient(process.env.MONGO_URI || 'mongodb://localhost:27017/flexbit');
-await client.connect();
+client.connect();
 const db = client.db();
 const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
 
@@ -73,7 +74,27 @@ export const auth = betterAuth({
                 }
             }
         }
+    },
+    databaseHooks: {
+        user: {
+            create: {
+                before: async (user) => {
+                    // Validate phoneNumber if provided
+                    if (user.phoneNumber) {
+                        const result = phoneNumberSchema.safeParse(user.phoneNumber);
+
+                        if (!result.success) {
+                            const errorMessage = result.error.issues[0]?.message || "Invalid phone number format";
+                            throw new Error(errorMessage);
+                        }
+                    }
+                    return { data: user };
+                }
+            }
+        }
     }
 });
 
 export const authHandler = toNodeHandler(auth);
+
+
